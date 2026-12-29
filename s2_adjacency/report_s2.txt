@@ -1,0 +1,115 @@
+S2 ADJACENCY SETTLEMENT REPORT
+QUICK=False seed=20260808 reps=150 perms=300 models=['gbm1', 'xgb', 'rf', 'ridge']
+
+==============================================================================
+A. DETECTION BY METHOD (primary variant cart200); rows=scenario, cols=model
+==============================================================================
+
+  C1 slab (bonf)
+  scenario            gbm1      xgb       rf    ridge
+  null               0.067    0.093    0.033    0.047
+  smooth_hetero      0.060    0.060    0.027    0.053
+  axis               1.000    1.000    1.000    1.000
+  corner             0.053    0.033    0.020    0.047
+  diagonal           0.613    0.207    0.073    0.660
+
+  C1 slab (max)
+  scenario            gbm1      xgb       rf    ridge
+  null               0.053    0.067    0.020    0.040
+  smooth_hetero      0.047    0.040    0.027    0.047
+  axis               1.000    1.000    1.000    1.000
+  corner             0.053    0.053    0.027    0.047
+  diagonal           0.760    0.273    0.113    0.767
+
+  C2 union graph
+  scenario            gbm1      xgb       rf    ridge
+  null               0.027    0.067    0.047    0.020
+  smooth_hetero      0.007    0.040    0.007    0.033
+  axis               1.000    1.000    1.000    1.000
+  corner             0.053    0.060    0.093    0.067
+  diagonal           0.327    0.207    0.213    0.333
+
+  C3 dir (bonf)
+  scenario            gbm1      xgb       rf    ridge
+  null               0.000    0.020    0.000    0.007
+  smooth_hetero      0.000    0.000    0.007    0.000
+  axis               1.000    1.000    1.000    1.000
+  corner             0.060    0.053    0.013    0.067
+  diagonal           0.267    0.180    0.073    0.273
+
+  C3 dir (max)
+  scenario            gbm1      xgb       rf    ridge
+  null               0.027    0.073    0.047    0.027
+  smooth_hetero      0.007    0.040    0.007    0.033
+  axis               1.000    1.000    1.000    1.000
+  corner             0.080    0.067    0.093    0.067
+  diagonal           0.327    0.200    0.213    0.360
+
+==============================================================================
+B. LOCALIZATION IoU (structured scenarios, cart200, detected reps)
+==============================================================================
+  scenario    model     C1 bonf   C1 max       C2   C3 max
+  axis        gbm1        0.833    0.851    0.739    0.739
+  axis        xgb         0.853    0.864    0.741    0.741
+  axis        rf          0.928    0.933    0.710    0.710
+  axis        ridge       0.831    0.846    0.735    0.735
+  corner      gbm1        0.071    0.117    0.097    0.101
+  corner      xgb         0.039    0.102    0.107    0.090
+  corner      rf          0.031    0.023    0.047    0.047
+  corner      ridge       0.056    0.110    0.106    0.099
+  diagonal    gbm1        0.273    0.275    0.208    0.206
+  diagonal    xgb         0.231    0.243    0.190    0.187
+  diagonal    rf          0.137    0.131    0.089    0.089
+  diagonal    ridge       0.270    0.278    0.210    0.204
+
+==============================================================================
+C. CULPRIT-AXIS READOUT (cart200; gradient | boundary variant)
+==============================================================================
+  Correct = the winning direction is in the true culprit set (validity
+  guard >= 5 edges). A culprit is only reported when C3 max detected,
+  so a run without a detection can never be correct.
+
+  C1. Correct culprit as a share of ALL runs (no detection = miss)
+  scenario          gbm1       xgb        rf     ridge   (gradient | boundary variant)
+  axis         0.98|0.80 0.99|0.74 0.94|0.77 0.98|0.77
+  corner       0.03|0.06 0.03|0.06 0.03|0.05 0.02|0.05
+  diagonal     0.21|0.23 0.11|0.14 0.11|0.13 0.25|0.25
+
+  C2. Correct culprit as a share of DETECTED runs (correct/detected)
+  scenario  model   detected         gradient         boundary
+  axis      gbm1     150/150   0.98 (147/150)   0.80 (120/150)
+  axis      xgb      150/150   0.99 (148/150)   0.74 (111/150)
+  axis      rf       150/150   0.94 (141/150)   0.77 (116/150)
+  axis      ridge    150/150   0.98 (147/150)   0.77 (115/150)
+  corner    gbm1      12/150      0.42 (5/12)      0.75 (9/12)
+  corner    xgb       10/150      0.50 (5/10)      0.90 (9/10)
+  corner    rf        14/150      0.29 (4/14)      0.50 (7/14)
+  corner    ridge     10/150      0.30 (3/10)      0.80 (8/10)
+  diagonal  gbm1      49/150     0.65 (32/49)     0.71 (35/49)
+  diagonal  xgb       30/150     0.53 (16/30)     0.70 (21/30)
+  diagonal  rf        32/150     0.53 (17/32)     0.62 (20/32)
+  diagonal  ridge     54/150     0.69 (37/54)     0.70 (38/54)
+
+==============================================================================
+D. SBIN-SIZE SWEEP + PARTITION TARGET (C3 max detection, gbm1)
+==============================================================================
+  scenario         cart100  cart200  cart400    kd200
+  null               0.007    0.027    0.020    0.047
+  smooth_hetero      0.047    0.007    0.040    0.027
+  axis               1.000    1.000    1.000    0.540
+  corner             0.200    0.080    0.060    0.260
+  diagonal           0.373    0.327    0.400    0.267
+
+==============================================================================
+E. GRAPH HEALTH + RESIDUAL DIAGNOSTICS (cart200, mean over cells)
+==============================================================================
+  model    n_leaves  degree  comps region detH
+  gbm1           45     8.7    1.0       1.095
+  xgb            45     8.7    1.0       1.192
+  rf             45     8.7    1.0       1.436
+  ridge          45     8.7    1.0       1.097
+
+Settlement checklist (D8): calibration rows (null, smooth_hetero)
+must be <= 0.05 for a candidate to survive; rank survivors on
+corner+diagonal detection and IoU; culprit accuracy breaks ties.
+[end of report]
