@@ -1,0 +1,33 @@
+name: sanity checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sanity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install requirements
+        run: python -m pip install -r requirements.txt
+      - name: Stage 1 sanity checks
+        working-directory: s1_calibration
+        run: python test_sanity.py
+      - name: Stage 2 sanity checks
+        working-directory: s2_adjacency
+        run: python test_sanity.py
+      - name: Stage 3 sanity checks
+        working-directory: s2f_two_feature
+        run: python test_sanity.py
+      - name: Recompute summary tables and reports from the CSV files
+        run: python check_results.py
