@@ -96,7 +96,7 @@ python make_report.py > report.txt
 ```
 
 - The full run took about 16 minutes on the laptop that produced the committed results. Set `QUICK = True` in `config.py` for a smoke test (27 seconds on a 4-core Linux VM).
-- A run writes into `outputs/` and replaces the committed files. `git checkout -- .` restores them.
+- A run writes into `outputs/` and replaces the committed files. `git checkout -- .` restores them. A run also writes the four null-sample files, which git ignores. After a `QUICK` run they hold 2,000 rows each and no longer belong to the committed thresholds; remove them with `git clean -fX outputs`.
 - In Windows PowerShell 5, `>` writes UTF-16. The committed `report.txt` is UTF-8. Use `python make_report.py | Out-File -Encoding utf8 report.txt` there.
 - `test_sanity.py` checks the statistics against known large-sample values on 200,000-point samples and exits with status 1 if a check fails.
 

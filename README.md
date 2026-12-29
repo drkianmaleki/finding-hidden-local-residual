@@ -79,7 +79,7 @@ Detections out of 200 datasets:
 | 20 x 20 grid (referee) | 2 | 4 | 200 | 200 | 197 |
 | slabs along each feature | 9 | 7 | 200 | 12 | 149 |
 
-- The tree on squared residuals detects all three subgroups in **200 of 200** datasets, with false alarms in 7 and 5 of the 200 datasets that have no subgroup (3.5% and 2.5%, nominal 5%).
+- The tree on squared residuals detects all three subgroups in **200 of 200** datasets, with 7 and 5 false alarms among the 200 datasets of each scenario that has no subgroup (3.5% and 2.5%, nominal 5%).
 - It also places the corner better than the tree on the outcome: IoU 0.62 against 0.45.
 - Growing the tree on one half of the data and testing on the other half changes nothing that 200 datasets can show: the same detections, and 4 and 8 false alarms against 7 and 5.
 
@@ -93,12 +93,12 @@ In the bottom row, the tree on the outcome (left) cuts almost only along x1. The
 - **The three-feature and ten-feature runs of the fix were planned and never run.**
 - **No real data.** Every number comes from simulated data with uniform features and Gaussian noise. Stages 2 and 3 use one effect size (±1.5 against noise of 1) and one sample size (12,000).
 - **The culprit read-out is weak outside the axis case.** In stage 2 it names the right feature in 94% to 99% of axis datasets, but for the corner it is right in 3 to 5 of the 10 to 14 detected datasets per model. In stage 3 the corner and diagonal scores accept either feature and so carry no information. The stage READMEs give the tables.
-- **False-alarm rates rest on 150 to 400 datasets per cell.** With 150 datasets, a true rate of 5% will often come out anywhere between about 2% and 8%. Several null cells are above 5% (11 of 150 for XGBoost in the table above). None was followed up.
+- **False-alarm rates rest on 150 to 400 datasets per setting.** With 150 datasets, a true rate of 5% will often come out anywhere between about 2% and 8%. Several null cells are above 5% (11 of 150 for XGBoost in the table above). None was followed up.
 - **The XGBoost results are not exactly reproducible** across machines; see [Reproducibility](#reproducibility).
 
 ## Status
 
-Paused in August 2026, after stage 3. The next steps would have been the three-feature and ten-feature runs of the squared-residual partition, then real data. There is no date for resuming.
+Paused in August 2026, after stage 3. The next steps would have been the three-feature and ten-feature runs of the squared-residual partition, then real data.
 
 ## Repository layout
 
@@ -128,7 +128,7 @@ cd s2f_two_feature && python test_sanity.py && cd ..     # a few seconds
 
 `check_results.py` reads only the CSV files in the repository. It recomputes each summary table from the per-run rows, regenerates the three reports, compares all of it with the committed files, and prints the headline numbers quoted above. It changes no files.
 
-To rerun a stage from scratch, run `python run_all.py` inside its folder and then `python make_report.py > report.txt` (each stage README gives the report's file name). Every `config.py` has a `QUICK` switch for a small smoke test. **A run writes into `outputs/` and replaces the committed results.** `git checkout -- .` restores them.
+To rerun a stage from scratch, run `python run_all.py` inside its folder and then `python make_report.py > report.txt` (each stage README gives the report's file name). Every `config.py` has a `QUICK` switch for a small smoke test. **A run writes into `outputs/` and replaces the committed results.** `git checkout -- .` restores them. A stage 1 run also writes its four null-sample files there. After a `QUICK` run, remove them with `git clean -fX s1_calibration/outputs`; until then `check_results.py` skips the threshold check and says why.
 
 | stage | full run on the original laptop | `QUICK` run on a 4-core Linux VM |
 |---|---|---|
@@ -157,7 +157,7 @@ The committed results were produced on Windows with Python 3.12 on 7 and 8 Augus
 
 - **Stage 1, complete rerun.** `exp1_thresholds.csv`, `exp2_operating_curves.csv` and `exp3_intersbin.csv` came out byte-identical. The regenerated null-sample files agree with the originals to at least 11 significant digits, not bit for bit.
 - **Stage 3, complete rerun.** 7,959 of 8,000 rows are identical. The other 41 differ by one fired cell, one leaf, or a change in IoU. No detection or culprit outcome differs.
-- **Stage 2, partial rerun** of 78 of the 750 datasets (the first 30 corner datasets and the first 12 of each other scenario). For the GBM, random forest and ridge models, 1,146 of 1,170 rows are identical and no detection or culprit outcome differs. **The XGBoost rows do not reproduce:** 59 of 390 rerun rows are identical and 49 change a detection or culprit outcome. Five XGBoost versions from 3.2.0 to 3.5.0 were tried on Linux and none matched. The version used for the committed run was not recorded, and the cause was not established. Treat the XGBoost columns as one draw.
+- **Stage 2, partial rerun** of 78 of the 750 datasets (the first 30 corner datasets and the first 12 of each other scenario). For the GBM, random forest and ridge models, 1,146 of 1,170 rows are identical and no detection or culprit outcome differs. **The XGBoost rows do not reproduce:** 59 of 390 rerun rows are identical and 49 change a detection or culprit outcome. Five XGBoost versions from 3.2.0 to 3.5.0 were tried on Linux and none matched. The version used for the committed run was not recorded, and the cause was not established. Read the XGBoost columns as the outcome of that one run.
 
 The sanity checks and `check_results.py` also pass on Python 3.12 with NumPy 2.6.0, scikit-learn 1.10.0 and XGBoost 3.5.0. The lower version bounds in the requirement files were not re-tested.
 
@@ -165,7 +165,7 @@ The sanity checks and `check_results.py` also pass on Python 3.12 with NumPy 2.6
 
 The idea and the study design are Kian Maleki's. The code was written with AI coding assistants under his direction. Work on the idea began around June 2026. The three stages here were coded and run on 7 and 8 August 2026.
 
-This public copy was prepared in December 2026 from the working folder, again with an AI coding assistant. Internal notes were rewritten for outside readers, large regenerable files were left out, the checks described under Reproducibility were run, and one mislabelled table was corrected: the culprit-accuracy tables of stages 2 and 3 said they counted detected runs only, but they averaged over all runs. Both versions are now shown.
+This public copy was prepared in December 2026 from the working folder, again with an AI coding assistant. Internal notes were rewritten for outside readers, large regenerable files were left out, the checks described under Reproducibility were run, and one mislabelled table was corrected. The stage 2 culprit-accuracy table said it counted detected runs only, but it averaged over all runs, and the stage 3 table did the same under a plain heading. Both reports now show both versions.
 
 ## Licence
 

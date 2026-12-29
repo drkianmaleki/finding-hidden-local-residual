@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 S1 = os.path.join(ROOT, "s1_calibration")
 S2 = os.path.join(ROOT, "s2_adjacency")
 S3 = os.path.join(ROOT, "s2f_two_feature")
+FULL_NULL_REPS = 20000      # rows per null-sample file in the full stage 1 run
 FAILED = []
 
 
@@ -98,22 +99,32 @@ def stage1():
     sizes = sorted(set(int(r["n"]) for r in thr))
     paths = {n: os.path.join(S1, "outputs", f"exp1_null_samples_n{n}.csv")
              for n in sizes}
-    if all(os.path.exists(p) for p in paths.values()):
-        ok = True
-        for n in sizes:
-            data = np.genfromtxt(paths[n], delimiter=",", names=True)
-            for r in thr:
-                if int(r["n"]) == n:
-                    v = data[r["stat"]]
-                    v = v[np.isfinite(v)]
-                    q = float(np.quantile(v, float(r["quantile"])))
-                    ok = ok and f"{q:.8g}" == r["value"]
-        check("exp1_thresholds.csv recomputed from the null-sample files",
-              ok, f"{len(thr)} values")
-    else:
+    present = [n for n in sizes if os.path.exists(paths[n])]
+    if not present:
         print("  skip  exp1_thresholds.csv: the null-sample files are not in "
               "the repository\n        (python exp1_null_calibration.py "
               "regenerates them; then this check runs)")
+    else:
+        data = {n: np.genfromtxt(paths[n], delimiter=",", names=True)
+                for n in present}
+        rows = sorted(set(len(d) for d in data.values()))
+        if present != sizes or rows != [FULL_NULL_REPS]:
+            # e.g. files left behind by a QUICK run: they do not belong to
+            # the committed thresholds, so there is nothing to compare
+            print("  skip  exp1_thresholds.csv: the null-sample files in "
+                  f"outputs/ are not those of a full run\n        (found "
+                  f"{rows} rows in {len(present)} of {len(sizes)} files; a "
+                  f"full run writes {FULL_NULL_REPS} rows in each)")
+        else:
+            ok = True
+            for r in thr:
+                v = data[int(r["n"])][r["stat"]]
+                v = v[np.isfinite(v)]
+                q = float(np.quantile(v, float(r["quantile"])))
+                ok = ok and (abs(q - float(r["value"]))
+                             <= 1e-6 * max(1.0, abs(q)))
+            check("exp1_thresholds.csv recomputed from the null-sample files",
+                  ok, f"{len(thr)} values")
     check_report(S1, "report.txt")
 
 
@@ -174,7 +185,8 @@ def headline():
     for variant in ("cart100", "cart200", "cart400"):
         print(f"           corner, tree on outcome, {variant}: "
               f"{s2('corner', variant)}")
-    print(f"           null,   tree on outcome, cart200: {s2('null', 'cart200')}")
+    print("           null,   tree on outcome, cart200: "
+          f"{s2('null', 'cart200')}")
 
     res = read(S3, "outputs", "s2f_results.csv")
 
