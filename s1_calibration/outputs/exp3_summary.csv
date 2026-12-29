@@ -1,0 +1,13 @@
+case,n_sbin,mean_fired,detect_rate_run,detect_rate_mass
+null,50,3.61,0.0025,0.0225
+null,150,3.317,0.01,0.0325
+null,330,3.413,0.025,0.0625
+smooth_structure,50,8.875,0.1575,0.4725
+smooth_structure,150,12.34,0.52,0.995
+smooth_structure,330,14.66,0.365,1
+smooth_hetero,50,3.78,0.025,0.0275
+smooth_hetero,150,3.232,0.0075,0.0275
+smooth_hetero,330,3.337,0.0225,0.04
+incoherent_hetero,50,3.612,0.0125,0.0375
+incoherent_hetero,150,3.26,0.0075,0.0475
+incoherent_hetero,330,3.3,0.0125,0.04
