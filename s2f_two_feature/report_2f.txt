@@ -1,0 +1,49 @@
+STAGE 2F REPORT
+QUICK=False seed=20260809 reps=200 perms=300 N=12000
+
+==============================================================================
+A. DETECTION (C3 max)
+==============================================================================
+scenario               grid10        grid20        grid30        strips        cart_y       cart_r2 cart_r2_split            kd
+null                    0.025         0.010         0.010         0.045         0.055         0.035         0.020         0.030
+smooth_hetero           0.035         0.020         0.020         0.035         0.045         0.025         0.040         0.065
+axis                    1.000         1.000         0.590         1.000         1.000         1.000         1.000         1.000
+corner                  1.000         1.000         0.470         0.060         0.995         1.000         1.000         1.000
+diagonal                1.000         0.985         0.440         0.745         0.995         1.000         1.000         1.000
+
+==============================================================================
+B. LOCALIZATION IoU (detected reps)
+==============================================================================
+scenario               grid10        grid20        grid30        strips        cart_y       cart_r2 cart_r2_split            kd
+null                      nan           nan           nan           nan           nan           nan           nan           nan
+smooth_hetero             nan           nan           nan           nan           nan           nan           nan           nan
+axis                    0.858         0.555         0.365         0.858         0.853         0.850         0.866         0.764
+corner                  0.651         0.413         0.259         0.153         0.446         0.623         0.662         0.549
+diagonal                0.590         0.412         0.265         0.267         0.443         0.573         0.592         0.598
+
+==============================================================================
+C1. CORRECT CULPRIT, SHARE OF ALL RUNS (no detection = miss)
+==============================================================================
+scenario               grid10        grid20        grid30        strips        cart_y       cart_r2 cart_r2_split            kd
+axis                    0.975         0.780         0.540         1.000         0.850         0.955         0.860         0.980
+corner                  1.000         1.000         0.470         0.060         0.995         1.000         1.000         1.000
+diagonal                1.000         0.985         0.440         0.745         0.995         1.000         1.000         1.000
+
+==============================================================================
+C2. CORRECT CULPRIT, SHARE OF DETECTED RUNS
+==============================================================================
+scenario               grid10        grid20        grid30        strips        cart_y       cart_r2 cart_r2_split            kd
+axis                    0.975         0.780         0.915         1.000         0.850         0.955         0.860         0.980
+corner                  1.000         1.000         1.000         1.000         1.000         1.000         1.000         1.000
+diagonal                1.000         1.000         1.000         1.000         1.000         1.000         1.000         1.000
+counts behind C2 (correct/detected):
+axis                  195/200       156/200       108/118       200/200       170/200       191/200       172/200       196/200
+corner                200/200       200/200         94/94         12/12       199/199       200/200       200/200       200/200
+diagonal              200/200       197/197         88/88       149/149       199/199       200/200       200/200       200/200
+Only the axis row tests the readout. For corner and diagonal the truth
+set holds both features, so every valid answer counts as correct: C1
+repeats the detection rate and C2 carries no information.
+
+D12 check: compare cart_r2 vs cart_r2_split on null/smooth_hetero
+(no-split above nominal 0.05 while split at/below it = measured bias)
+[end of report - read it next to the sheets in outputs/sheets/]
